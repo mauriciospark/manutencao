@@ -25,12 +25,14 @@ textarea{min-height:90px}
 .fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .fotos img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)}
 .badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
-:root{--c0:#1f5eff;--c1:#f5a623;--c2:#1fa551}
-.b0{background:var(--c0);color:#fff}.b1{background:var(--c1);color:#1d2330}.b2{background:var(--c2);color:#fff}
+:root{--c0:#1f5eff;--c1:#f5a623;--c2:#1fa551;--c3:#7a5af8}
+.b0{background:var(--c0);color:#fff}.b1{background:var(--c1);color:#1d2330}.b2{background:var(--c2);color:#fff}.b3{background:var(--c3);color:#fff}
 .legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
 .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:8px solid;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.item.s0,.card.s0{border-left-color:var(--c0)}.item.s1,.card.s1{border-left-color:var(--c1)}.item.s2,.card.s2{border-left-color:var(--c2)}
-.card.s0,.card.s1,.card.s2{border-left-width:8px}
+.item.s0,.card.s0{border-left-color:var(--c0)}.item.s1,.card.s1{border-left-color:var(--c1)}.item.s2,.card.s2{border-left-color:var(--c2)}.item.s3,.card.s3{border-left-color:var(--c3)}
+.card.s0,.card.s1,.card.s2,.card.s3{border-left-width:8px}
+.resumo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.resumo .card{margin:0;padding:10px 14px;flex:1;min-width:130px}.resumo b{font-size:24px;display:block}
+.tabela{overflow-x:auto}.tabela table{border-collapse:collapse;width:100%;font-size:13px}.tabela th,.tabela td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}.tabela th{background:var(--bg);white-space:nowrap}.tabela td{min-width:90px}
 .num{font-size:20px;font-weight:700;min-width:64px}
 .inf{flex:1;min-width:0}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
@@ -47,14 +49,17 @@ textarea{min-height:90px}
  #print .ass{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:70px;text-align:center;font-size:12px}
  #print .ass div{border-top:1px solid #000;padding-top:4px}
  #print .fotos img{width:90px;height:90px}
+ #print table{border-collapse:collapse;width:100%;font-size:9px}
+ #print th,#print td{border:1px solid #000;padding:3px 4px;text-align:left;vertical-align:top}
 }
 </style>
 </head>
 <body>
 <header>
  <h1>🛠️ Gestão de Manutenção</h1>
- <button class="tab on" id="tR" onclick="aba('R')">Recepção</button>
+ <button class="tab on" id="tR" onclick="aba('R')">Recepção <b id="bdg"></b></button>
  <button class="tab" id="tL" onclick="aba('L')">Laboratório</button>
+ <button class="tab" id="tP" onclick="aba('P')">Relatório</button>
 </header>
 <main>
  <section id="R">
@@ -75,12 +80,17 @@ textarea{min-height:90px}
     <div class="fotos" id="prev"></div></div>
    <div class="row"><button class="btn">Registrar entrada</button><span class="msg" id="msgR"></span></div>
   </form>
+ <div class="card s2" id="prontos" hidden>
+   <h2 style="margin:0 0 4px">📬 Prontos para entrega (<span id="nPronto">0</span>)</h2>
+   <p class="mut" style="margin:0 0 10px">Liberados pelo laboratório. Avise o cliente e, na retirada, confirme que ele já recebeu.</p>
+   <div id="listaPronto"></div>
+  </div>
  <div class="card">
    <div class="top"><h2 style="margin:0">Computadores recebidos</h2><span class="mut" id="contR"></span></div>
-   <div class="legenda" style="margin:10px 0"><span class="badge b0">Recebido</span><span class="badge b1">Em processo</span><span class="badge b2">Já pode entregar</span></div>
+   <div class="legenda" style="margin:10px 0"><span class="badge b0">Recebido</span><span class="badge b1">Em processo</span><span class="badge b2">Já pode entregar</span><span class="badge b3">Cliente já recebeu</span></div>
    <div class="grid" style="margin-bottom:12px">
     <input id="busca" placeholder="Buscar por nº, cliente, marca, modelo ou série" oninput="renderRec()">
-    <select id="filtroR" onchange="renderRec()"><option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option></select>
+    <select id="filtroR" onchange="renderRec()"><option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option></select>
    </div>
    <div id="listaR"></div>
   </div>
@@ -88,32 +98,64 @@ textarea{min-height:90px}
  <section id="L" hidden>
   <div class="row" style="margin:0 0 12px">
    <select id="filtro" style="width:auto" onchange="renderLab()">
-    <option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option>
+    <option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option>
    </select>
    <span class="mut" id="cont"></span>
   </div>
   <div id="lista"></div>
  </section>
+ <section id="P" hidden>
+  <div class="resumo" id="resumo"></div>
+  <div class="card">
+   <div class="grid" style="margin-bottom:12px">
+    <input id="buscaP" placeholder="Buscar por qualquer informação" oninput="renderRel()">
+    <select id="filtroP" onchange="renderRel()"><option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option></select>
+   </div>
+   <div class="row" style="margin:0 0 12px"><button class="btn" onclick="imprimirRel()">🖨️ Imprimir relatório</button><button class="btn sec" onclick="csv()">⬇️ Exportar CSV</button><span class="mut" id="contP"></span></div>
+   <div class="tabela" id="tabP"></div>
+  </div>
+ </section>
 </main>
 <div id="print"></div>
 <script>
-const KEY='manutencao_os_v1', ST=['Recebido','Em processo','Já pode entregar'];
+const KEY='manutencao_os_v1', ST=['Recebido','Em processo','Já pode entregar','Entregue ao cliente'];
 let dados=[], pend=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>String(n).padStart(4,'0');
+const fmtD=d=>d?new Date(d).toLocaleString('pt-BR'):'';
+const COLS=[['Nº',o=>fmt(o.num)],['Entrada',o=>fmtD(o.criado)],['Cliente',o=>o.nome],['Telefone',o=>o.tel],['E-mail',o=>o.email],['Marca',o=>o.marca],['Modelo',o=>o.modelo],['Nº de série',o=>o.serie],['Fotos',o=>o.fotos.length],['Recebido por',o=>o.atend],['Técnico',o=>o.tecnico],['Diagnóstico',o=>o.diag],['Status',o=>o.status],['Pronto em',o=>fmtD(o.prontoEm)],['Cliente já recebeu?',o=>o.status===ST[3]?'Sim':'Não'],['Recebido pelo cliente em',o=>fmtD(o.entregueEm)]];
 function carregar(){try{dados=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){dados=[]}
  let m=Math.max(0,...dados.map(o=>o.num||0)),mud=false;
  for(let i=dados.length-1;i>=0;i--)if(!dados[i].num){dados[i].num=++m;mud=true}
  if(mud)gravar()}
 function proximoNum(){let c=0;try{c=+localStorage.getItem(KEY+'_seq')||0}catch(e){}
  c=Math.max(c,...dados.map(o=>o.num||0))+1;try{localStorage.setItem(KEY+'_seq',c)}catch(e){}return c}
-function renderRec(){const q=$('busca').value.toLowerCase(),f=$('filtroR').value;
+function renderRec(){renderProntos();const q=$('busca').value.toLowerCase(),f=$('filtroR').value;
  const l=dados.filter(o=>(!f||o.status===f)&&(!q||(fmt(o.num)+' '+o.nome+' '+o.marca+' '+o.modelo+' '+o.serie).toLowerCase().includes(q)));
  $('contR').textContent=l.length+' de '+dados.length;
- $('listaR').innerHTML=l.length?l.map(o=>`<div class="item s${ST.indexOf(o.status)}"><div class="num">Nº ${fmt(o.num)}</div><div class="inf"><strong>${esc(o.marca)} ${esc(o.modelo)}</strong><br><span class="mut">${esc(o.nome)} · ${esc(o.tel)} · Série: ${esc(o.serie)||'—'}<br>Recebido por ${esc(o.atend)} em ${new Date(o.criado).toLocaleString('pt-BR')}</span></div><span class="badge b${ST.indexOf(o.status)}">${o.status}</span></div>`).join(''):'<p class="mut">Nenhum computador encontrado.</p>'}
+ $('listaR').innerHTML=l.length?l.map(o=>`<div class="item s${ST.indexOf(o.status)}"><div class="num">Nº ${fmt(o.num)}</div><div class="inf"><strong>${esc(o.marca)} ${esc(o.modelo)}</strong><br><span class="mut">${esc(o.nome)} · ${esc(o.tel)} · Série: ${esc(o.serie)||'—'}<br>Recebido por ${esc(o.atend)} em ${new Date(o.criado).toLocaleString('pt-BR')}${o.entregueEm?'<br>Cliente recebeu em '+fmtD(o.entregueEm):''}</span></div><span class="badge b${ST.indexOf(o.status)}">${o.status}</span>${o.status===ST[3]?`<button class="btn sec" onclick="desfazer('${o.id}')">Desfazer</button>`:''}</div>`).join(''):'<p class="mut">Nenhum computador encontrado.</p>'}
+function renderProntos(){const l=dados.filter(o=>o.status===ST[2]).sort((a,b)=>(a.prontoEm||'')<(b.prontoEm||'')?-1:1);
+ $('prontos').hidden=!l.length;$('nPronto').textContent=l.length;$('bdg').textContent=l.length?'('+l.length+')':'';
+ $('listaPronto').innerHTML=l.map(o=>`<div class="item s2"><div class="num">Nº ${fmt(o.num)}</div><div class="inf"><strong>${esc(o.marca)} ${esc(o.modelo)}</strong> — ${esc(o.nome)}<br><span class="mut">Tel: ${esc(o.tel)}${o.email?' · '+esc(o.email):''} · Técnico: ${esc(o.tecnico)}${o.prontoEm?' · Pronto em '+fmtD(o.prontoEm):''}</span></div><button class="btn" onclick="entregar('${o.id}')">✔ Cliente já recebeu</button></div>`).join('')}
+function entregar(id){carregar();const o=dados.find(x=>x.id===id);if(!o||!confirm('Confirmar que o cliente '+o.nome+' já recebeu o computador Nº '+fmt(o.num)+'?'))return;
+ const bk={...o};o.status=ST[3];o.entregueEm=new Date().toISOString();if(!gravar())Object.assign(o,bk);renderRec()}
+function desfazer(id){carregar();const o=dados.find(x=>x.id===id);if(!o||!confirm('Desfazer a entrega do Nº '+fmt(o.num)+'? Ele volta para "Já pode entregar".'))return;
+ o.status=ST[2];delete o.entregueEm;gravar();renderRec()}
+function listaRel(){const q=$('buscaP').value.toLowerCase().trim(),f=$('filtroP').value;
+ return dados.filter(o=>(!f||o.status===f)&&(!q||COLS.map(c=>c[1](o)).join(' ').toLowerCase().includes(q))).sort((a,b)=>a.num-b.num)}
+function tabelaHtml(l,cor){return `<table><thead><tr>${COLS.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${l.map(o=>`<tr>${COLS.map(c=>{const v=esc(c[1](o));return `<td>${cor&&c[0]==='Status'?`<span class="badge b${ST.indexOf(o.status)}">${v}</span>`:v}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+function renderRel(){const l=listaRel();
+ $('resumo').innerHTML=ST.map((s,i)=>`<div class="card s${i}"><b>${dados.filter(o=>o.status===s).length}</b><span class="mut">${s}</span></div>`).join('')+`<div class="card"><b>${dados.length}</b><span class="mut">Total</span></div>`;
+ $('contP').textContent=l.length+' de '+dados.length;
+ $('tabP').innerHTML=l.length?tabelaHtml(l,true):'<p class="mut">Nenhum computador encontrado.</p>'}
+function imprimirRel(){const l=listaRel(),f=$('filtroP').value;
+ $('print').innerHTML=`<h1>Relatório de Manutenção</h1><p>Emitido em ${fmtD(new Date())} · ${l.length} computador(es)${f?' · Filtro: '+esc(f):''}</p>`+tabelaHtml(l,false);window.print()}
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[COLS.map(c=>q(c[0])).join(';')].concat(listaRel().map(o=>COLS.map(c=>q(c[1](o))).join(';'))).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download='relatorio-manutencao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function gravar(){try{localStorage.setItem(KEY,JSON.stringify(dados));return true}catch(e){alert('Não foi possível salvar: armazenamento do navegador cheio. Use menos/menores fotos.');return false}}
-function aba(x){if(x==='R'){carregar();renderRec()}$('R').hidden=x!=='R';$('L').hidden=x!=='L';$('tR').classList.toggle('on',x==='R');$('tL').classList.toggle('on',x==='L');if(x==='L'){carregar();renderLab()}}
+function aba(x){carregar();['R','L','P'].forEach(k=>{$(k).hidden=x!==k;$('t'+k).classList.toggle('on',x===k)});if(x==='R')renderRec();if(x==='L')renderLab();if(x==='P')renderRel()}
 function reduzir(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=800,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(file)})}
 async function prever(){pend=(await Promise.all([...$('fotos').files].map(reduzir))).filter(Boolean);$('prev').innerHTML=pend.map(s=>`<img src="${s}">`).join('')}
 function salvarRec(e){e.preventDefault();carregar();
@@ -130,18 +172,19 @@ function renderLab(){const f=$('filtro').value,l=dados.filter(o=>!f||o.status===
   <p><b>Cliente:</b> ${esc(o.nome)} · ${esc(o.tel)} ${o.email?'· '+esc(o.email):''}<br><b>Nº de série:</b> ${esc(o.serie)||'—'}</p>
   <div class="fotos">${o.fotos.map(s=>`<img src="${s}">`).join('')}</div>
   <div class="grid" style="margin-top:12px">
-   <div><label>Técnico responsável</label><input id="t${o.id}" value="${esc(o.tecnico)}"></div>
-   <div><label>Status</label><select id="s${o.id}">${ST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div>
+   <div><label>Técnico responsável</label><input id="t${o.id}" value="${esc(o.tecnico)}" ${o.status===ST[3]?'disabled':''}></div>
+   <div><label>Status</label><select id="s${o.id}" ${o.status===ST[3]?'disabled':''}>${(o.status===ST[3]?ST:ST.slice(0,3)).map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div>
   </div>
-  <div style="margin-top:12px"><label>Diagnóstico / avaliação técnica</label><textarea id="d${o.id}">${esc(o.diag)}</textarea></div>
-  <div class="row"><button class="btn" onclick="salvarLab('${o.id}')">Salvar</button>
-  ${o.status===ST[2]?`<button class="btn sec" onclick="imprimir('${o.id}')">🖨️ Comprovante de entrega</button>`:''}
+  <div style="margin-top:12px"><label>Diagnóstico / avaliação técnica</label><textarea id="d${o.id}" ${o.status===ST[3]?'disabled':''}>${esc(o.diag)}</textarea></div>
+  <div class="row">${o.status===ST[3]?'<span class="mut">Cliente já recebeu em '+fmtD(o.entregueEm)+'</span>':`<button class="btn" onclick="salvarLab('${o.id}')">Salvar</button>`}
+  ${[ST[2],ST[3]].includes(o.status)?`<button class="btn sec" onclick="imprimir('${o.id}')">🖨️ Comprovante de entrega</button>`:''}
   <button class="btn sec" onclick="excluir('${o.id}')">Excluir</button></div></div>`).join(''):'<p class="mut">Nenhum equipamento na fila.</p>'}
-function salvarLab(id){const o=dados.find(x=>x.id===id);const novo=$('s'+id).value;
+function salvarLab(id){const o=dados.find(x=>x.id===id);if(!o||o.status===ST[3])return;const novo=$('s'+id).value;
  if(novo===ST[2]&&(!$('t'+id).value.trim()||!$('d'+id).value.trim())){alert('Para marcar "Já pode entregar", preencha o técnico e o diagnóstico.');return}
  const bk={...o};o.tecnico=$('t'+id).value.trim();o.diag=$('d'+id).value.trim();o.status=novo;
- if(!gravar())Object.assign(o,bk);renderLab()}
-function excluir(id){if(confirm('Excluir esta OS definitivamente?')){dados=dados.filter(o=>o.id!==id);gravar();renderLab()}}
+ if(novo===ST[2]){if(!o.prontoEm)o.prontoEm=new Date().toISOString()}else delete o.prontoEm;
+ if(!gravar())Object.assign(o,bk);renderLab();renderProntos()}
+function excluir(id){if(confirm('Excluir esta OS definitivamente?')){dados=dados.filter(o=>o.id!==id);gravar();renderLab();renderProntos()}}
 function imprimir(id){const o=dados.find(x=>x.id===id);
  $('print').innerHTML=`<h1>Comprovante de Entrega — Nº ${fmt(o.num)}</h1>
  <p>Emitido em ${new Date().toLocaleString('pt-BR')} · Entrada em ${new Date(o.criado).toLocaleString('pt-BR')}</p>
