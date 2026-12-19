@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+   <!--
+  ============================================================================
+  PROPRIETÁRIO: Mauricio Spark
+  MARCA:        SparkMauricio
+  PROJETO:      Manutenção
+  VERSÃO:       v1.0.0
+  LINHAGEM:     SPARK
+  ============================================================================
+  Documento de Planejamento de Escopo
+  COPYRIGHT: © 2026 / Mauricio Spark. Todos os direitos reservados.
+  ============================================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manutenção</title>
+<link rel="icon" href="./favicon/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<header>
+ <h1><img src="./favicon/logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 10px;"> Gestão de Manutenção</h1>
+ <button class="tab on" id="tR" onclick="aba('R')">Recepção <b id="bdg"></b></button>
+ <button class="tab" id="tL" onclick="aba('L')">Laboratório</button>
+ <button class="tab" id="tP" onclick="aba('P')">Relatório</button>
+</header>
+<main>
+ <section id="R">
+  <form class="card" onsubmit="salvarRec(event)">
+   <h2 style="margin-top:0">Entrada de equipamento</h2>
+   <div class="grid">
+    <div><label>Nome completo *</label><input id="nome" required></div>
+    <div><label>Telefone *</label><input id="tel" type="tel" required></div>
+    <div><label>E-mail</label><input id="email" type="email"></div>
+    <div><label>Marca *</label><input id="marca" required></div>
+    <div><label>Modelo *</label><input id="modelo" required></div>
+    <div><label>Nº de série</label><input id="serie"></div>
+    <div><label>Atendente que recebeu *</label><input id="atend" required></div>
+    <div><label>Status inicial</label><input value="Recebido" disabled></div>
+   </div>
+   <div style="margin-top:12px"><label>Fotos do estado físico</label>
+    <input id="fotos" type="file" accept="image/*" multiple onchange="prever()">
+    <div class="fotos" id="prev"></div></div>
+   <div class="row"><button class="btn">Registrar entrada</button><span class="msg" id="msgR"></span></div>
+  </form>
+ <div class="card s2" id="prontos" hidden>
+   <h2 style="margin:0 0 4px">📬 Prontos para entrega (<span id="nPronto">0</span>)</h2>
+   <p class="mut" style="margin:0 0 10px">Liberados pelo laboratório. Avise o cliente e, na retirada, confirme que ele já recebeu.</p>
+   <div id="listaPronto"></div>
+  </div>
+ <div class="card">
+   <div class="top"><h2 style="margin:0">Computadores recebidos</h2><span class="mut" id="contR"></span></div>
+   <div class="legenda" style="margin:10px 0"><span class="badge b0">Recebido</span><span class="badge b1">Em processo</span><span class="badge b2">Já pode entregar</span><span class="badge b3">Cliente já recebeu</span></div>
+   <div class="grid" style="margin-bottom:12px">
+    <input id="busca" placeholder="Buscar por nº, cliente, marca, modelo ou série" oninput="renderRec()">
+    <select id="filtroR" onchange="renderRec()"><option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option></select>
+   </div>
+   <div id="listaR"></div>
+  </div>
+ </section>
+ <section id="L" hidden>
+  <div class="row" style="margin:0 0 12px">
+   <select id="filtro" style="width:auto" onchange="renderLab()">
+    <option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option>
+   </select>
+   <span class="mut" id="cont"></span>
+  </div>
+  <div id="lista"></div>
+ </section>
+ <section id="P" hidden>
+  <div class="resumo" id="resumo"></div>
+  <div class="card">
+   <div class="grid" style="margin-bottom:12px">
+    <input id="buscaP" placeholder="Buscar por qualquer informação" oninput="renderRel()">
+    <select id="filtroP" onchange="renderRel()"><option value="">Todos os status</option><option>Recebido</option><option>Em processo</option><option>Já pode entregar</option><option>Entregue ao cliente</option></select>
+   </div>
+   <div class="row" style="margin:0 0 12px"><button class="btn" onclick="imprimirRel()">🖨️ Imprimir relatório</button><button class="btn sec" onclick="csv()">⬇️ Exportar CSV</button><span class="mut" id="contP"></span></div>
+   <div class="tabela" id="tabP"></div>
+  </div>
+ </section>
+</main>
+<div id="print"></div>
+<script src="./javascript/script.js"></script>
+</body>
+</html>
